@@ -1,6 +1,5 @@
 package com.example.pyq;
 
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -8,12 +7,13 @@ import android.view.View;
 import android.widget.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class MainActivity extends AppCompatActivity {
 
-    Spinner sub_spin, sem_spin;
+    Spinner branch_spin, sem_spin, exam_spin, year_spin;
     TextView sub_txt;
-    Button btn;
+    Button btnFind, btnClear;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,159 +21,72 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        sub_spin = findViewById(R.id.sub_spin);
+        // Initialize UI components
+        branch_spin = findViewById(R.id.branch_spin);
         sem_spin = findViewById(R.id.sem_spin);
+        exam_spin = findViewById(R.id.exam_spin);
+        year_spin = findViewById(R.id.year_spin);
         sub_txt = findViewById(R.id.sub_txt);
-        btn = findViewById(R.id.btn);
+        btnFind = findViewById(R.id.btn_find);
+        btnClear = findViewById(R.id.btn_clear);
 
-        ArrayList <String> sem = new ArrayList<>();
-        ArrayList <String> sub1 = new ArrayList<>();
-        ArrayList <String> sub2 = new ArrayList<>();
-        ArrayList <String> sub3 = new ArrayList<>();
-        ArrayList <String> sub4 = new ArrayList<>();
-        ArrayList <String> sub5 = new ArrayList<>();
-        ArrayList <String> sub6 = new ArrayList<>();
-        ArrayList <String> sub78 = new ArrayList<>();
+        // Data for Spinners
+        ArrayList<String> branches = new ArrayList<>(Arrays.asList("All", "CSE", "IT", "DSA"));
+        ArrayList<String> semesters = new ArrayList<>(Arrays.asList("Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8"));
+        ArrayList<String> examTypes = new ArrayList<>(Arrays.asList("All", "Mid Sem", "End Sem"));
+        ArrayList<String> years = new ArrayList<>(Arrays.asList("All", "2026", "2025", "2024", "2023"));
 
-        sem.add("Semester 1");
-        sem.add("Semester 2");
-        sem.add("Semester 3");
-        sem.add("Semester 4");
-        sem.add("Semester 5");
-        sem.add("Semester 6");
-        sem.add("Semester 7");
-        sem.add("Semester 8");
+        // Adapters using custom layout for white text
+        setupSpinner(branch_spin, branches);
+        setupSpinner(sem_spin, semesters);
+        setupSpinner(exam_spin, examTypes);
+        setupSpinner(year_spin, years);
 
-        sub1.add("Engineering Mathematics-I");
-        sub1.add("Health, Sports & Safety");
-        sub1.add("FEE");
-        sub1.add("Applied Science ");
-        sub1.add("Computer Programming");
-        sub1.add("Analog Electronics");
-        sub1.add("EnvironmentalStudies");
-
-        sub2.add("Engineering Mathematics-II");
-        sub2.add("Digital Electronics");
-        sub2.add("Data Structures");
-        sub2.add("Communication Skills");
-        sub2.add("Web Designing");
-        sub2.add("Object Oriented Programming using C++");
-
-        sub3.add("Discrete Mathematics");
-        sub3.add("Design and Analysis of Algorithms");
-        sub3.add("Computer Organization");
-        sub3.add("Object Oriented Programming using Java ");
-        sub3.add("Automata and Formal Languages");
-        sub3.add("Database Management Systems");
-
-        sub4.add("Software Engineering");
-        sub4.add("Probability and Statistical & Numerical Methods");
-        sub4.add("Operating System ");
-        sub4.add("Computer Networks ");
-        sub4.add("Microprocessor and Interfacing");
-        sub4.add("Compiler Design");
-
-        sub5.add("Enterprise Java");
-        sub5.add("Information Security");
-        sub5.add("Mathematics for Data Science");
-        sub5.add("Professional Communication and Soft Skill");
-        sub5.add("Machine Learning");
-        sub5.add("Data Warehousing and Data Mining");
-        sub5.add("Big Data");
-
-        sub6.add("Artificial Intelligence");
-        sub6.add("Distributed Database and Cloud Computing ");
-        sub6.add("Organizational Behavior");
-        sub6.add("Professional Ethics");
-        sub6.add("Forecasting methods and applications");
-        sub6.add("Full Stack Development");
-        sub6.add("Object Oriented Analysis and Design");
-        sub6.add("Internet of Things");
-        sub6.add("Internet of Things");
-
-        sub78.add("Data Analytics &Visualization");
-        sub78.add("Data Analytics &Visualization");
-        sub78.add("Soft Computing");
-        sub78.add("Signal and Image Processing");
-        sub78.add("Sensors Technology");
-        sub78.add("GPU Computing");
-        sub78.add("Deep Learning");
-        sub78.add("Blockchain Technologies");
-        sub78.add("Security & Privacy");
-        sub78.add("Software Project Management");
-        sub78.add("Operational Research");
-        sub78.add("Research Methodology");
-
-        ArrayAdapter<String> adapter = new ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, sem);
-        sem_spin.setAdapter(adapter);
-
-        ArrayAdapter<String> sub1_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub1);
-        sub_spin.setAdapter(sub1_adapter);
-
-        ArrayAdapter<String> sub2_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub2);
-        sub_spin.setAdapter(sub2_adapter);
-
-        ArrayAdapter<String> sub3_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub3);
-        sub_spin.setAdapter(sub3_adapter);
-
-        ArrayAdapter<String> sub4_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub4);
-        sub_spin.setAdapter(sub4_adapter);
-
-        ArrayAdapter<String> sub5_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub5);
-        sub_spin.setAdapter(sub5_adapter);
-
-        ArrayAdapter<String> sub6_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub6);
-        sub_spin.setAdapter(sub6_adapter);
-
-        ArrayAdapter<String> sub78_adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, sub78);
-        sub_spin.setAdapter(sub78_adapter);
-
-        sem_spin.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        // Selection Listener
+        AdapterView.OnItemSelectedListener updateTextListener = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (position == 0) {
-                    sub_spin.setAdapter(sub1_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 1\nSelected Subject : " + selectedItem);
-                } else if (position == 1) {
-                    sub_spin.setAdapter(sub2_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 2\nSelected Subject : " + selectedItem);
-                } else if (position == 2) {
-                    sub_spin.setAdapter(sub3_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 3\nSelected Subject : " + selectedItem);
-                } else if (position == 3) {
-                    sub_spin.setAdapter(sub4_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 4\nSelected Subject : " + selectedItem);
-                } else if (position == 4) {
-                    sub_spin.setAdapter(sub5_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 5\nSelected Subject : " + selectedItem);
-                } else if (position == 5) {
-                    sub_spin.setAdapter(sub6_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 6\nSelected Subject : " + selectedItem);
-                } else if (position == 6) {
-                    sub_spin.setAdapter(sub78_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 7\nSelected Subject : " + selectedItem);
-                } else if (position == 7) {
-                    sub_spin.setAdapter(sub78_adapter);
-                    String selectedItem = sub_spin.getItemAtPosition(position).toString();
-                    sub_txt.setText("Selected Semester : 8\nSelected Subject : " + selectedItem);
-                }
+                updateSelectionText();
             }
+
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
+        };
+
+        branch_spin.setOnItemSelectedListener(updateTextListener);
+        sem_spin.setOnItemSelectedListener(updateTextListener);
+        exam_spin.setOnItemSelectedListener(updateTextListener);
+        year_spin.setOnItemSelectedListener(updateTextListener);
+
+        // Find Papers Logic
+        btnFind.setOnClickListener(v -> {
+            String message = "Finding " + branch_spin.getSelectedItem() + " papers for " + sem_spin.getSelectedItem();
+            Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show();
         });
-        btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, pdf.class);
-                startActivity(intent);
-            }
+
+        // Clear Selection Logic
+        btnClear.setOnClickListener(v -> {
+            branch_spin.setSelection(0);
+            sem_spin.setSelection(0);
+            exam_spin.setSelection(0);
+            year_spin.setSelection(0);
+            Toast.makeText(getApplicationContext(), "Filters Cleared", Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void setupSpinner(Spinner spinner, ArrayList<String> data) {
+        // Use R.layout.spinner_item for white text color
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.spinner_item, data);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+    }
+
+    private void updateSelectionText() {
+        String selection = String.format("Selection: %s | %s\nType: %s | Year: %s",
+                branch_spin.getSelectedItem(),
+                sem_spin.getSelectedItem(),
+                exam_spin.getSelectedItem(),
+                year_spin.getSelectedItem());
+        sub_txt.setText(selection);
     }
 }
